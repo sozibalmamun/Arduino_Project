@@ -15,22 +15,24 @@ void receiveData() {
 
     if (!error) {
 
-      received_Timer = doc["Timer"];
+      receivedTimer = doc["Timer"];
       command = doc["command"];
 
-      if (command && received_Timer > 0 && (millis() / 1000) > nextOnInterval + MOTOR_OFF_TIME) {  // pump on
+      if (command && (millis() / 1000) > nextOnInterval + motorNextOnTimeValue) {  // pump on
+
         pumpOn();
         pumpStartTime = millis() / 1000;
+        motorNextOnTimeValue = MOTOR_OFF_TIME;
       }
 
-      if (command) {  // pump off
+      if (!command) {  // pump off
         pumpOff();
         sentData.pumpState = false;
-        nextOnInterval = millis() / 1000;  // start timer
+        nextOnInterval = millis() / 1000;  // start off timer
       }
 
       Serial.print(F("Timer: "));
-      Serial.println(received_Timer);
+      Serial.println(receivedTimer);
       Serial.print(F("command: "));
       Serial.println(command);
 

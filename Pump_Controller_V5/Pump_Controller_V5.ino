@@ -18,7 +18,7 @@ SPIClass SPI_2(2);
 
 #define MOTOR_ON_TIME 1000000   // AS needed
 #define MOTOR_OFF_TIME 1000000  // AS needed
-#define SEND_INTERVAL  5000
+#define SEND_INTERVAL 5000
 
 
 typedef struct {
@@ -32,15 +32,11 @@ payload sentData;
 
 uint32_t pumpStartTime = 0;
 uint32_t nextOnInterval = 0;
-uint32_t received_Timer = 0;
-unsigned long lastSendTime = 0;
+uint32_t receivedTimer = 0;
+uint32_t lastSendTime = 0;
+uint32_t motorNextOnTimeValue = 0;
 
 bool command = 0;
-
-//volatile uint32_t seconds = 0;
-//volatile uint32_t minutes = 0;
-//volatile uint32_t hours = 0;
-
 
 void loop() {
   unsigned long currentTime = millis();
@@ -58,14 +54,14 @@ void loop() {
     receiveData();
     Manual();
 
-    if ((millis() / 1000) > received_Timer + MOTOR_ON_TIME && received_Timer > 0) {  // pump off after MOTOR_ON_TIME
+    if ((millis() / 1000) > receivedTimer + MOTOR_ON_TIME && receivedTimer > 0) {  // pump off after MOTOR_ON_TIME
       pumpOff();
     }
     if (pumpStartTime != 0) {                                              // incriment pump time
       sentData.pumpRunningTimeInterval = millis() / 1000 - pumpStartTime;  // start timer
     }
     if (nextOnInterval != 0) {
-      sentData.pumpResetTimeInterval = millis() / 1000 - nextOnInterval;  // start timer
+      sentData.pumpResetTimeInterval = millis() / 1000 - nextOnInterval;  // incriment pump reset time
       if (sentData.pumpRunningTimeInterval >= MOTOR_OFF_TIME) {
         nextOnInterval = 0;
         sentData.pumpResetTimeInterval = 0;
