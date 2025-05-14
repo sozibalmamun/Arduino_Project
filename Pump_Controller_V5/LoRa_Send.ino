@@ -3,25 +3,27 @@
 void sendData() {
   StaticJsonDocument<200> doc;
 
-  doc["pump_state"] = isRelayOn;
- 
-  Serial.println("Send to server..................... "); 
-  Serial.print("State: "); Serial.println(isRelayOn);
-  
+  Serial.println(F("Send to gateWay.."));
+
+  if (sentData.manualState) {
+    doc["pump_state"] = sentData.manualState;
+    doc["manualstart"] = sentData.manualStart;
+  } else {
+    doc["pump_state"] = sentData.pumpState;
+    doc["restartTimer"] = sentData.pumpResetTimeInterval;
+  }
+  doc["runningTime"] = sentData.pumpRunningTimeInterval;
+
   String jsonString;
   serializeJson(doc, jsonString);
-  
-  
+
   LoRa.beginPacket();
   LoRa.print(jsonString);
   LoRa.endPacket();
 
-
   if (LoRa.endPacket() == 1) {
-    Serial.println("LoRa send success");
-    erase_timer = false;
+    Serial.println(F("LoRa send success"));
   } else {
-    Serial.println("LoRa send fail");
+    Serial.println(F("LoRa send fail"));
   }
-  // delay(200);
 }
