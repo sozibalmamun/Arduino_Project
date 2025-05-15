@@ -15,7 +15,6 @@
 #define OffLED PA5
 #define ForbidLED PB11
 
-#define MOTOR_ON_TIME 1000000   // AS needed
 #define MOTOR_OFF_TIME 1000000  // AS needed
 #define SEND_INTERVAL 5000
 
@@ -57,14 +56,15 @@ void loop() {
     if ((millis() / 1000) > receivedTimer + pumpStartTime && receivedTimer > 0) {  // pump off after MOTOR_ON_TIME
       pumpOff();
     }
-    if (pumpStartTime != 0) {                                              // incriment pump time
-      sentData.pumpRunningTimeInterval = millis() / 1000 - pumpStartTime;  // start timer
+    if (pumpStartTime != 0) {                                                // incriment pump time
+      sentData.pumpRunningTimeInterval = (millis() / 1000) - pumpStartTime;  // start timer
     }
     if (nextOnInterval != 0) {
-      sentData.pumpResetTimeInterval = millis() / 1000 - nextOnInterval;  // incriment pump reset time
-      if (sentData.pumpRunningTimeInterval >= MOTOR_OFF_TIME) {
+      if (((millis() / 1000) - nextOnInterval) >= MOTOR_OFF_TIME) {
         nextOnInterval = 0;
         sentData.pumpResetTimeInterval = 0;
+      } else {
+        sentData.pumpResetTimeInterval = MOTOR_OFF_TIME - ((millis() / 1000) - nextOnInterval);  // incriment pump reset time
       }
     }
   }
