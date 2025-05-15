@@ -3,6 +3,7 @@ void receiveData(void) {
   if (packetSize > 0) {
 
     char receivedBuffer[500];
+    memset(receivedBuffer, 0, sizeof(receivedBuffer));
     uint16_t index = 0;
     while (LoRa.available() && index < sizeof(receivedBuffer) - 1) {
       receivedBuffer[index++] = (char)LoRa.read();
