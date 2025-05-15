@@ -1,60 +1,60 @@
-void receiveData() {
-
+void receiveData(void) {
   int packetSize = LoRa.parsePacket();
-  if (packetSize) {
-    String receivedBuffer = "";
-    while (LoRa.available()) {
-      receivedBuffer += (char)LoRa.read();
-    }
+  if (packetSize > 0) {
 
-    Serial.print(F("From gateWay receivedBuffer: "));
+    char receivedBuffer[500];
+    uint16_t index = 0;
+    while (LoRa.available() && index < sizeof(receivedBuffer) - 1) {
+      receivedBuffer[index++] = (char)LoRa.read();
+    }
+    receivedBuffer[index] = '\0';
+
+    Serial.print("From gateWay receivedBuffer: ");
     Serial.println(receivedBuffer);
 
-    StaticJsonDocument<200> receiveJsonObj;
-    DeserializationError error = deserializeJson(receiveJsonObj, receivedBuffer);
+    DeserializationError error = deserializeJson(jsonDoc, receivedBuffer);
 
-    if (!error) {
-      receivedTimer = receiveJsonObj["Timer"];
-      command = receiveJsonObj["command"];
+    if (error) {
+      Serial.println("JSON Parse Error!");
+      jsonDoc.clear();  // Reuse the same memory
 
-      if (command /*== "On"*/ && (millis() / 1000) > nextOnInterval + motorNextOnTimeValue) {  // pump on
+      return;
+    } else {
+      receivedTimer = jsonDoc["Timer"];
+      command = jsonDoc["command"];
+
+      if (command && (millis() / 1000) > nextOnInterval + motorNextOnTimeValue) {
         pumpOn();
         pumpStartTime = millis() / 1000;
-        motorNextOnTimeValue = MOTOR_OFF_TIME;
+        motorNextOnTimeValue = MOTOR_OFF_RESET_TIME;
       }
 
-      if (command /*== "Off"*/) {  // pump off
+      if (command) {
         pumpOff();
         sentData.pumpState = false;
-        nextOnInterval = millis() / 1000;  // start off timer
+        nextOnInterval = millis() / 1000;
       }
-
-      // while (condition) {
+      // Reuse jsonDoc for ACK
+      jsonDoc.clear();  // Reuse the same memory
       delay(10);
-      StaticJsonDocument<200> ackjsonObj;
       if (sentData.pumpState)
-        ackjsonObj["ACK"] = "On";
-      else ackjsonObj["ACK"] = "Off";
+        jsonDoc["ACK"] = "On";
+      else
+        jsonDoc["ACK"] = "Off";
 
       String ackjsonPac;
-      serializeJson(ackjsonObj, ackjsonPac);
+      serializeJson(jsonDoc, ackjsonPac);
       LoRa.beginPacket();
       LoRa.print(ackjsonPac);
       LoRa.endPacket();
-      // }
 
-
-
-
-
-
-      Serial.print(F("Timer: "));
+      Serial.print("Timer: ");
       Serial.println(receivedTimer);
-      Serial.print(F("command: "));
+      Serial.print("command: ");
       Serial.println(command);
+      jsonDoc.clear();  // Reuse the same memory
 
-    } else {
-      Serial.println(F("JSON Parse Error!"));
+
     }
   }
 }

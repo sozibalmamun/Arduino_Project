@@ -1,6 +1,7 @@
 //#include <SPI.h>
 #include <LoRa.h>
 #include <ArduinoJson.h>
+StaticJsonDocument<200> jsonDoc;
 
 //SPIClass SPI_2(2);
 
@@ -15,7 +16,7 @@
 #define OffLED PA5
 #define ForbidLED PB11
 
-#define MOTOR_OFF_TIME 1000000  // AS needed
+#define MOTOR_OFF_RESET_TIME 1000000  // AS needed
 #define SEND_INTERVAL 5000
 
 
@@ -35,6 +36,7 @@ uint32_t lastSendTime = 0;
 uint32_t motorNextOnTimeValue = 0;
 
 bool command = 0;
+
 // String command = "";
 
 void loop() {
@@ -42,16 +44,16 @@ void loop() {
   if (currentTime - lastSendTime > SEND_INTERVAL) {
     lastSendTime = currentTime;
     sendData();
-    Serial.print("command: ");
-    Serial.print(command);
-    Serial.print(" ||  Pump State: ");
-    Serial.print(sentData.pumpState);
-    Serial.print(" || Relay State: ");
-    Serial.println(sentData.manualState);
+//    Serial.print("command: ");
+//    Serial.print(command);
+//    Serial.print(" ||  Pump State: ");
+//    Serial.print(sentData.pumpState);
+//    Serial.print(" || Relay State: ");
+//    Serial.println(sentData.manualState);
   } else {
 
     receiveData();
-    Manual();
+    manual();
 
     if ((millis() / 1000) > receivedTimer + pumpStartTime && receivedTimer > 0) {  // pump off after MOTOR_ON_TIME
       pumpOff();
@@ -60,11 +62,11 @@ void loop() {
       sentData.pumpRunningTimeInterval = (millis() / 1000) - pumpStartTime;  // start timer
     }
     if (nextOnInterval != 0) {
-      if (((millis() / 1000) - nextOnInterval) >= MOTOR_OFF_TIME) {
+      if (((millis() / 1000) - nextOnInterval) >= MOTOR_OFF_RESET_TIME) {
         nextOnInterval = 0;
         sentData.pumpResetTimeInterval = 0;
       } else {
-        sentData.pumpResetTimeInterval = MOTOR_OFF_TIME - ((millis() / 1000) - nextOnInterval);  // incriment pump reset time
+        sentData.pumpResetTimeInterval = MOTOR_OFF_RESET_TIME - ((millis() / 1000) - nextOnInterval);  // incriment pump reset time
       }
     }
   }

@@ -1,15 +1,15 @@
-void pumpOn() {
+void pumpOn(void) {
   digitalWrite(OnRelay, HIGH);
   delay(1000);
   digitalWrite(OnRelay, LOW);
 
-  digitalWrite(OnLED,HIGH);
+  digitalWrite(OnLED, HIGH);
   digitalWrite(OffLED, LOW);
   digitalWrite(ForbidLED, LOW);
 
   sentData.pumpState = true;
 }
-void pumpOff() {
+void pumpOff(void) {
   digitalWrite(OffRelay, HIGH);
   delay(1000);
   digitalWrite(OffRelay, LOW);

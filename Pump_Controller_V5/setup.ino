@@ -1,5 +1,5 @@
 void setup() {
-  
+
   Serial.begin(115200);
 
   pinMode(DetectRelay, INPUT);
@@ -19,22 +19,29 @@ void setup() {
   pinMode(SS, OUTPUT);
   pinMode(DI0, INPUT);
 
-//  afio_cfg_debug_ports(AFIO_DEBUG_SW_ONLY);
-//  afio_remap(AFIO_REMAP_SPI1);
-//
-//  gpio_set_mode(GPIOB, 3, GPIO_AF_OUTPUT_PP);
-//  gpio_set_mode(GPIOB, 4, GPIO_INPUT_FLOATING);
-//  gpio_set_mode(GPIOB, 5, GPIO_AF_OUTPUT_PP);
+  //  afio_cfg_debug_ports(AFIO_DEBUG_SW_ONLY);
+  //  afio_remap(AFIO_REMAP_SPI1);
+  //
+  //  gpio_set_mode(GPIOB, 3, GPIO_AF_OUTPUT_PP);
+  //  gpio_set_mode(GPIOB, 4, GPIO_INPUT_FLOATING);
+  //  gpio_set_mode(GPIOB, 5, GPIO_AF_OUTPUT_PP);
 
-  Serial.println("lora");
   LoRa.setPins(SS, RST, DI0);
-  while (!LoRa.begin(433E6)){
+
+#if 1
+  if (!LoRa.begin(433E6)) {
     delay(2000);
   }
-
+#else
+  while (!LoRa.begin(433E6)) {
+    delay(2000);
+  }
+#endif
   LoRa.setSyncWord(0xA5);
   LoRa.setSpreadingFactor(7);
   LoRa.setSignalBandwidth(250E3);
   LoRa.setCodingRate4(5);
   LoRa.enableCrc();
+  Serial.println("Jump to main Loop");
+
 }

@@ -1,28 +1,35 @@
 void sendData() {
 
-  StaticJsonDocument<200> payloadJsonObj;
-
-  Serial.println(F("Send to gateWay.."));
+  Serial.println("Sending to gateWay..");
 
   if (sentData.manualState) {
-    payloadJsonObj["pump_state"] = sentData.manualState;
-    payloadJsonObj["manualstart"] = sentData.manualStart;
+    jsonDoc["pump_state"] = sentData.manualState;
+    jsonDoc["manualstart"] = sentData.manualStart;
   } else {
-    payloadJsonObj["pump_state"] = sentData.pumpState;
-    payloadJsonObj["restartTimer"] = sentData.pumpResetTimeInterval;
+    jsonDoc["restartTimer"] = sentData.pumpResetTimeInterval;
   }
-  payloadJsonObj["runningTime"] = sentData.pumpRunningTimeInterval;
+  jsonDoc["pump_state"] = sentData.pumpState;
+  jsonDoc["runningTime"] = sentData.pumpRunningTimeInterval;
 
   String jsonString;
-  serializeJson(payloadJsonObj, jsonString);
+  serializeJson(jsonDoc, jsonString);
+  jsonDoc.clear();  // Reuse the same memory
 
   LoRa.beginPacket();
   LoRa.print(jsonString);
-  LoRa.endPacket();
-
   if (LoRa.endPacket() == 1) {
-    Serial.println(F("LoRa send success"));
+    Serial.print("Lora Pac : Manual State: ");
+    Serial.print(sentData.manualState);
+    Serial.print("|| Manual Start: ");
+    Serial.print(sentData.manualState);
+    Serial.print("|| pump State: ");
+    Serial.print(sentData.pumpState);
+    Serial.print("|| restartTimer: ");
+    Serial.print(sentData.pumpResetTimeInterval);
+    Serial.print("|| runningTime: ");
+    Serial.println(sentData.pumpRunningTimeInterval);
+
   } else {
-    Serial.println(F("LoRa send fail"));
+    Serial.println("LoRa send fail");
   }
 }
