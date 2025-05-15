@@ -1,9 +1,8 @@
-
-#include <SPI.h>
+//#include <SPI.h>
 #include <LoRa.h>
 #include <ArduinoJson.h>
 
-SPIClass SPI_2(2);
+//SPIClass SPI_2(2);
 
 #define SS PA15
 #define RST PA0
@@ -37,24 +36,25 @@ uint32_t lastSendTime = 0;
 uint32_t motorNextOnTimeValue = 0;
 
 bool command = 0;
+// String command = "";
 
 void loop() {
   unsigned long currentTime = millis();
   if (currentTime - lastSendTime > SEND_INTERVAL) {
     lastSendTime = currentTime;
     sendData();
-    //    Serial.print("command: ");
-    //    Serial.println(command);
-    //    Serial.print("State: ");
-    //    Serial.println(isRelayOn);
-    //    Serial.print("relay pin: ");
-    //    Serial.println(digitalRead(DetectRelay));
+    Serial.print("command: ");
+    Serial.print(command);
+    Serial.print(" ||  Pump State: ");
+    Serial.print(sentData.pumpState);
+    Serial.print(" || Relay State: ");
+    Serial.println(sentData.manualState);
   } else {
 
     receiveData();
     Manual();
 
-    if ((millis() / 1000) > receivedTimer + MOTOR_ON_TIME && receivedTimer > 0) {  // pump off after MOTOR_ON_TIME
+    if ((millis() / 1000) > receivedTimer + pumpStartTime && receivedTimer > 0) {  // pump off after MOTOR_ON_TIME
       pumpOff();
     }
     if (pumpStartTime != 0) {                                              // incriment pump time

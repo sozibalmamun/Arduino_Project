@@ -1,21 +1,20 @@
-
-
 void sendData() {
-  StaticJsonDocument<200> doc;
+
+  StaticJsonDocument<200> payloadJsonObj;
 
   Serial.println(F("Send to gateWay.."));
 
   if (sentData.manualState) {
-    doc["pump_state"] = sentData.manualState;
-    doc["manualstart"] = sentData.manualStart;
+    payloadJsonObj["pump_state"] = sentData.manualState;
+    payloadJsonObj["manualstart"] = sentData.manualStart;
   } else {
-    doc["pump_state"] = sentData.pumpState;
-    doc["restartTimer"] = sentData.pumpResetTimeInterval;
+    payloadJsonObj["pump_state"] = sentData.pumpState;
+    payloadJsonObj["restartTimer"] = sentData.pumpResetTimeInterval;
   }
-  doc["runningTime"] = sentData.pumpRunningTimeInterval;
+  payloadJsonObj["runningTime"] = sentData.pumpRunningTimeInterval;
 
   String jsonString;
-  serializeJson(doc, jsonString);
+  serializeJson(payloadJsonObj, jsonString);
 
   LoRa.beginPacket();
   LoRa.print(jsonString);
