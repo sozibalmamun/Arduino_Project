@@ -1,4 +1,4 @@
-//#include <SPI.h>
+ //#include <SPI.h>
 #include <LoRa.h>
 #include <ArduinoJson.h>
 StaticJsonDocument<200> jsonDoc;
