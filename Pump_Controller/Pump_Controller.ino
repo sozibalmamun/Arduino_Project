@@ -19,12 +19,11 @@ StaticJsonDocument<200> jsonDoc;
 #define MOTOR_OFF_RESET_TIME 60 //sec  AS needed
 #define SEND_INTERVAL 5000 // ms
 
-#define DEBUG
+//#define DEBUG
 
 typedef struct {
   bool pumpState;
   uint32_t pumpRunningTimeInterval;
-  uint32_t manualRunningTimeInterval;
   uint32_t pumpResetTimeInterval;
   String manualStart;
   bool manualState;
@@ -39,7 +38,7 @@ volatile uint32_t receivedTimer = 0;
 volatile uint32_t lastSendTime = 0;
 volatile uint32_t motorNextOnTimeValue = 0;
 
-const char* command;
+const char* command = "";
 #if defined(DEBUG)
 bool  debug = true;
 #endif
@@ -50,12 +49,12 @@ void loop() {
   if (currentTime - lastSendTime > SEND_INTERVAL) {
     lastSendTime = currentTime;
     sendData();
-    //    Serial.print("command: ");
-    //    Serial.print(command);
-    //    Serial.print(" ||  Pump State: ");
-    //    Serial.print(sentData.pumpState);
-    //    Serial.print(" || Relay State: ");
-    //    Serial.println(sentData.manualState);
+    Serial.print("command: ");
+    Serial.print(command);
+    Serial.print(" ||  Pump State: ");
+    Serial.print(sentData.pumpState);
+    Serial.print(" || Relay State: ");
+    Serial.println(sentData.manualState);
   } else {
 
 #if defined(DEBUG)
