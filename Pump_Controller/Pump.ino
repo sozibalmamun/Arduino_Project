@@ -1,4 +1,6 @@
 void pumpOn(void) {
+  Serial.println("pumpOn");
+
   digitalWrite(OnRelay, HIGH);
   delay(1000);
   digitalWrite(OnRelay, LOW);
@@ -10,6 +12,8 @@ void pumpOn(void) {
   sentData.pumpState = true;
 }
 void pumpOff(void) {
+  Serial.println("pumpOff");
+  command = "";
   digitalWrite(OffRelay, HIGH);
   delay(1000);
   digitalWrite(OffRelay, LOW);
