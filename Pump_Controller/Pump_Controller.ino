@@ -31,8 +31,6 @@ typedef struct {
 payload sentData;
 
 volatile uint32_t pumpStartTime = 0;
-volatile uint32_t manualStartTime = 0;
-
 volatile uint32_t nextOnInterval = 0;
 volatile uint32_t receivedTimer = 0;
 volatile uint32_t lastSendTime = 0;
