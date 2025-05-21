@@ -1,6 +1,7 @@
-// #include <Arduino_JSON.h>
-// #include <SPI.h>
+#include <ArduinoJson.h>
 #include <LoRa.h>
+StaticJsonDocument<200> jsonDoc;
+
 
 #define G1A PB11
 #define G1B PB10
@@ -16,31 +17,30 @@
 #define Buzzer PB15
 #define LED PB7
 
+// #define PIR
+//#define DEBUG
+
+#if defined(PIR)
+volatile unsigned long pirResetInterval = 0;
+volatile bool motionDetected = false;
+#define PIR_RESET_INTERVAL 5000
 #define Pir1 PB4
 #define Pir2 PB3
+#endif
 
 #define SS PA4   // LoRa NSS (Chip Select)
 #define RST PB0  // LoRa Reset
 #define DI0 PB1  // LoRa IRQ (Interrupt)
 #define OPENING_TIME 12000
-
-
-
-
-
-// String DeviceId = "";
-// bool Gate1 = 0;
-// bool Gate2 = 0;
-// bool Gate3 = 0;
-// bool Gate4 = 0;
-
-// float Bat = 0;
-// int Light = 0;
+#define LDR_THRESHOLD 500
+#define SEND_INTERVAL 5000
+volatile unsigned long lastSendTime = 0;
 
 struct GateControl {
   int pinA;
   int pinB;
-  bool isActive;  // true = opening, false = closing
+  bool isActive;
+  bool isRuning;
   unsigned long startTime;
 };
 GateControl gate1 = { G1A, G1B, false, false, 0 };
@@ -61,6 +61,7 @@ enum CommandType {
 };
 
 
+
 void setup() {
   Serial.begin(115200);
   pinMode(G1A, OUTPUT);
@@ -72,18 +73,29 @@ void setup() {
   pinMode(G4A, OUTPUT);
   pinMode(G4B, OUTPUT);
 
+#if defined(PIR)
   pinMode(Buzzer, OUTPUT);
+#endif
   pinMode(LED, OUTPUT);
+
+  pinMode(LDR, INPUT_ANALOG);
+  pinMode(Battery, INPUT_ANALOG);
+
+
 
   pinMode(SS, OUTPUT);
   pinMode(DI0, INPUT);
-  pinMode(Pir1, INPUT);
-  pinMode(Pir1, INPUT);
+
+#if defined(PIR)
+  pinMode(Pir1, INPUT_PULLUP);  // or INPUT_PULLDOWN if needed
+  pinMode(Pir2, INPUT_PULLUP);
+#endif
 
   LoRa.setPins(SS, RST, DI0);
 
-  if (!LoRa.begin(433E6)) {
-    // Serial.println("Starting LoRa failed!");
+  Serial.print("Starting LoRa!");
+  if(!LoRa.begin(433E6)) {
+    Serial.println("failed!");
     // while (1)
     //   ;
   }
@@ -100,13 +112,27 @@ void setup() {
 
 void loop() {
 
-  receiveData();
-  if (gate1.isActive || gate2.isActive || gate3.isActive || gate4.isActive) {
-    updateGate(gate1);
-    updateGate(gate2);
-    updateGate(gate3);
-    updateGate(gate4);
+  unsigned long currentTime = millis();
+  if (currentTime - lastSendTime > SEND_INTERVAL) {
+    lastSendTime = currentTime;
+    sendData();
   }
 
-  
+  receiveData();
+  updateGate(gate1);
+  updateGate(gate2);
+  updateGate(gate3);
+  updateGate(gate4);
+
+#if defined(PIR)
+  if (millis() > pirResetInterval + PIR_RESET_INTERVAL) {
+  }
+#endif
+  externalEvent(
+#if defined(PIR)
+    digitalRead(Pir1) || digitalRead(Pir2)
+#else
+    false
+#endif
+  );
 }
