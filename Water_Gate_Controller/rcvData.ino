@@ -10,22 +10,22 @@ bool receiveData() {
     char receivedBuffer[50];
     memset(receivedBuffer, 0, sizeof(receivedBuffer));
     uint16_t index = 0;
-
-#if defined(DEBUG)
-    while (Serial.available() && index < sizeof(receivedBuffer) - 1) {
-      receivedBuffer[index++] = (char)Serial.read();
-      delay(10);
-    }
-    receivedBuffer[index] = '\n';
-
+    while (
+#if !defined(DEBUG)
+      LoRa.available()
 #else
-    while (LoRa.available() && index < sizeof(receivedBuffer) - 1) {
-      receivedBuffer[index++] = (char)LoRa.read();
+      Serial.available()
+#endif
+      && index < sizeof(receivedBuffer) - 1) {
+      receivedBuffer[index++] =
+#if !defined(DEBUG)
+        (char)LoRa.read();
+#else
+        (char)Serial.read();
+      delay(10);
+#endif
     }
     receivedBuffer[index] = '\0';
-
-#endif
-    //    receivedBuffer[index] = '\0';
 
     Serial.print("From gateway receivedBuffer: ");
     Serial.println(receivedBuffer);
