@@ -1,9 +1,39 @@
 #include "SPIFFS.h"
 #include  <SPI.h>
-//#include "RF24/nRF24L01.h"
-#include "RF24/RF24.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include <WebSocketsClient_Generic.h>
+#include <WiFi.h>
+#include "RF24.h"
 
+#define WIFI
 #define gsmSerial Serial2
+
+// Global Mutex handle
+SemaphoreHandle_t xMutex;
+TaskHandle_t tcpReadTaskHandle = NULL;
+// ----------------- CONFIG -----------------
+const char* tcpHost = "192.168.1.1";
+const int tcpPort = 80;
+
+// Use your server host/IP
+const char* SERVER_IP  = "175.29.169.227";
+
+// If your app runs on 3001, keep 3001. If it runs on 3000, change both to 3000.
+const int HTTP_PORT = 3001;
+const int MQTT_PORT = 1883;
+const int TCP_PORT  = 1885;
+const int WS_PORT   = 3001;
+
+
+// ----------------- FLAGS -----------------
+bool wifiConnected = false;
+bool gsmConnected = false;
+bool tcpConnected = false;
+bool alreadyConnected = false;
+// ----------------- WIFI TCP -----------------
+WiFiClient wifiClient;
+WebSocketsClient webSocket;
 
 byte GSM_POWER   = 2;
 byte TRIGGER     = 33;
@@ -154,6 +184,8 @@ void network_led_blue(bool state);
 void battery_led_red(bool state);
 void battery_led_green(bool state);
 
+// connectivity
+void webSocketEvent( WStype_t  type, uint8_t * payload, const size_t& length);
 
 
 
